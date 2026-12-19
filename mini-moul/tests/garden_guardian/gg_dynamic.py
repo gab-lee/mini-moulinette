@@ -159,10 +159,14 @@ def ex3(module):
     if len(messages) == 2 and len(set(messages.values())) == 1:
         say("WARN", "PlantError and WaterError have the same default "
             "message")
-    try:
-        raise water("x")
-    except garden:
-        say("OK", "catching GardenError catches a WaterError")
+    # WaterError() failing is reported above; only try the catch when a
+    # WaterError can be built without arguments
+    instance, _, error = captured(water)
+    if error is None:
+        try:
+            raise instance
+        except garden:
+            say("OK", "catching GardenError catches a WaterError")
 
 
 def ex4(module):
@@ -220,7 +224,13 @@ def ex4(module):
 
 
 try:
-    globals()[sys.argv[2]](load(sys.argv[1]))
+    student = load(sys.argv[1])
 except Exception as error:
     say("BAD", "the file cannot be imported: %s: %s"
         % (type(error).__name__, error))
+else:
+    try:
+        globals()[sys.argv[2]](student)
+    except Exception as error:
+        say("BAD", "a check stopped on an unexpected error: %s: %s"
+            % (type(error).__name__, error))

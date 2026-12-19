@@ -9,6 +9,21 @@ versioning follows [Semantic Versioning](https://semver.org/) (see
 
 ## [Unreleased]
 
+## [2.16.1] - 2026-12-19
+
+### Fixed
+- `code_cultivation`: `grow()` and `age()` are no longer called only
+  without arguments. The subject names the methods but not their
+  parameters, so a method that takes how much to grow or how many days to
+  age now gets `1` for each required parameter instead of failing with
+  "missing 1 required positional argument".
+- Python suites: a class name with a leading underscore, such as a nested
+  `_Stats`, counts as PascalCase (the underscore only marks it as
+  internal).
+- `garden_guardian` ex3: a `WaterError` that cannot be built without
+  arguments no longer stops the part with a misleading "the file cannot be
+  imported" line; an unexpected error inside a check now says so instead.
+
 ## [2.16.0] - 2026-11-07
 
 ### Added
