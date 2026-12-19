@@ -10,6 +10,7 @@ static and class methods of exercise 6. Prints "OK|BAD|WARN <text>" lines.
 """
 import contextlib
 import importlib.util
+import inspect
 import io
 import sys
 
@@ -28,6 +29,26 @@ def captured(function, *args):
     except Exception as error:
         return None, buffer.getvalue(), error
     return result, buffer.getvalue(), None
+
+
+def call(method):
+    """Calls grow() or age() the way the student wrote it.
+
+    The subject only names the methods, so a parameter (how much to grow,
+    how many days) is allowed: each required parameter gets 1. Returns the
+    description of the call and the error, if any.
+    """
+    try:
+        params = inspect.signature(method).parameters.values()
+    except (TypeError, ValueError):
+        params = []
+    required = [p for p in params
+                if p.default is p.empty
+                and p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)]
+    args = [1] * len(required)
+    _, _, error = captured(method, *args)
+    name = "%s(%s)" % (method.__name__, ", ".join("1" for _ in args))
+    return name, error
 
 
 def load(path):
@@ -84,23 +105,23 @@ def ex2(module):
     if plant is None:
         return
     before = numbers(plant)
-    _, _, error = captured(plant.grow)
+    name, error = call(plant.grow)
     after = numbers(plant)
     if error is not None:
-        say("BAD", "grow() fails: %s" % error)
+        say("BAD", "%s fails: %s" % (name, error))
     elif any(after.get(k, 0) > v for k, v in before.items()):
-        say("OK", "grow() makes the plant bigger")
+        say("OK", "%s makes the plant bigger" % name)
     else:
-        say("BAD", "grow() should increase a number of the plant")
+        say("BAD", "%s should increase a number of the plant" % name)
     before = numbers(plant)
-    _, _, error = captured(plant.age)
+    name, error = call(plant.age)
     after = numbers(plant)
     if error is not None:
-        say("BAD", "age() fails: %s" % error)
+        say("BAD", "%s fails: %s" % (name, error))
     elif any(after.get(k, 0) > v for k, v in before.items()):
-        say("OK", "age() makes the plant older")
+        say("OK", "%s makes the plant older" % name)
     else:
-        say("BAD", "age() should increase a number of the plant")
+        say("BAD", "%s should increase a number of the plant" % name)
 
 
 def ex3(module):
@@ -109,11 +130,12 @@ def ex3(module):
         return
     show_check(plant)
     if hasattr(plant, "grow"):
-        _, _, error = captured(plant.grow)
+        name, error = call(plant.grow)
         if error is None:
-            say("OK", "grow() works right after construction")
+            say("OK", "%s works right after construction" % name)
         else:
-            say("BAD", "grow() fails right after construction: %s" % error)
+            say("BAD", "%s fails right after construction: %s"
+                % (name, error))
 
 
 def ex4(module):

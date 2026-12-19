@@ -82,7 +82,7 @@ def main(argv):
     top_classes = {n.name: n for n in tree.body if isinstance(n, ast.ClassDef)}
     functions = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)]
 
-    bad = [c for c in classes if not re.fullmatch(r"[A-Z][A-Za-z0-9]*", c)]
+    bad = [c for c in classes if not re.fullmatch(r"_{0,2}[A-Z][A-Za-z0-9]*", c)]
     if bad:
         say("BAD", "class %s is not in PascalCase" % bad[0])
     else:
